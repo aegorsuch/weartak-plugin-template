@@ -11,6 +11,13 @@ variables:
   KUBERNETES_MEMORY_LIMIT: "8Gi"
   GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
 
+cache:
+  key: "weartak-plugin-gradle-protected"
+  paths:
+    - .gradle/wrapper/
+    - .gradle/caches/
+  policy: pull-push
+
 stages:
   - test
   - build
@@ -94,7 +101,7 @@ unit_tests:
     - keytool -list -keystore app/weartak.keystore -storepass "$RELEASE_STORE_PASSWORD" -alias "$RELEASE_KEY_ALIAS" >/dev/null
     - echo "Production signing credentials verified."
   script:
-    - ./gradlew --no-daemon clean :app:assembleRelease
+    - ./gradlew --no-daemon :app:assembleRelease
     - |
       set -eu
       APK="$(find app/build/outputs/apk/release -type f -name '*.apk' | head -1)"
